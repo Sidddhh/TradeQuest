@@ -1,0 +1,393 @@
+Awesome — let’s lock everything down. Below you’ll find a **complete, exhaustive features checklist** for *TradeQuest*, followed by a clear **working / runtime flow** for each major use-case. Treat this as your project specification — we can pick, prune, or prioritize items from here.
+
+# Complete Feature List (exhaustive)
+
+---
+
+## 1) User Roles (logins)
+
+* **Admin**
+* **User / Player**
+* **Guest** (view-only)
+* *(Optional later)*: Moderator / Super-Admin / Finance Manager
+
+---
+
+## 2) Authentication & Account
+
+* Email/password signup & login
+* OAuth (Google/GitHub) — optional
+* Email verification
+* Password reset (email)
+* Two-factor auth (optional)
+* Profile page: name, bio, country, display pic
+* KYC placeholder (if real money later) — optional
+* Role-based access control (RBAC)
+
+---
+
+## 3) User (Player) Features
+
+* Dashboard (summary: contests joined, wallet, rank, stats)
+* Wallet (virtual coins) — balance, transaction history
+* Join contests (multiple concurrent contests)
+* Create private contests (invite-only) — optional
+* Browse available contests (filters: time, entry fee, type)
+* Build portfolio (select stocks under budget/limits)
+* Auto-pick / Smart suggestion (ML recommender)
+* Save drafts (portfolio before contest start)
+* View portfolio valuation in real-time (during contest)
+* View contest history & performance analytics
+* Leaderboard view (global, contest, friends)
+* Chatbot assistant (in-app chat window)
+* Notifications (in-app, email, push)
+* Invite & referral system (referral bonus)
+* Social share (share results on social media)
+* Account settings: notifications, privacy, language
+* Help & FAQs, contact/support ticket
+
+---
+
+## 4) Admin Features
+
+* Admin login/dashboard
+* Create/edit/delete contests (set rules, start/end times, stock universe, entry fee, prize structure)
+* Approve / Ban users, manage KYC
+* Manage wallets & rewards (add/remove virtual coins)
+* Configure stock data sources & API keys
+* Monitor live contests (view participants, portfolios)
+* Force-stop contest / cancel contest & manage refunds
+* Manage ML models: retrain schedule, view model metrics, enable/disable suggestions
+* Manage chatbot (edit canned responses)
+* View analytics & reports (daily active users, contests, revenue (if real), top players)
+* Export data (CSV): user lists, contest results
+* Logs & audit trail
+* Manage site content (banner, news feed)
+* System settings (maintenance mode, features toggle)
+
+---
+
+## 5) Contest Mechanics & Rules
+
+* Contest types: hourly / daily / weekly / private / practice
+* Entry fee (virtual coins)
+* Team/portfolio constraints (max number of stocks, budget cap)
+* Start & end time (frozen picks at start)
+* Scoring algorithm (e.g., percentage return / absolute P\&L)
+* Tie-breaking rules (earliest submit / volatility)
+* Prize calculation & distribution (virtual coins)
+* Cancel/refund rules & notifications
+* Contest lifecycle UI states: Upcoming → Live → Ended → Results
+* Re-run contest simulation mode (practice)
+
+---
+
+## 6) Stock Data & Integration
+
+* Stock universe (selected tickers)
+* Real-time price feed (polling or websocket)
+* Historical price fetch (for ML training)
+* API integration: (yfinance / Alpha Vantage / other) — manage API keys
+* Caching & rate-limit handling (Redis or in-memory cache)
+* Fallback & stale-data handling
+
+---
+
+## 7) ML Modules (each with inputs/outputs)
+
+* **Stock Movement Predictor**
+
+  * Input: historical OHLCV features + technical indicators
+  * Output: probability of up/down or next-day return
+* **Portfolio Recommender**
+
+  * Input: contest constraints, stock predictions, user history
+  * Output: suggested picks & allocation
+* **Sentiment Analyzer**
+
+  * Input: news headlines / tweets
+  * Output: sentiment score per ticker
+* **Anomaly / Cheating Detector**
+
+  * Input: user actions, timing, IP patterns
+  * Output: flag suspicious accounts/activities
+* **User Skill Clustering**
+
+  * Input: user past performance
+  * Output: player segments (rookie/intermediate/pro)
+* **Model Management**
+
+  * Training pipeline, validation, versioning, retrain schedule
+
+---
+
+## 8) Chatbot (Assistant)
+
+* Intents: greet, join contest, suggest portfolio, forecast, check wallet, leaderboard query, help
+* NLU: intent classification + entity extraction
+* Actions: call backend APIs (get forecast, auto-pick, fetch leaderboard)
+* Canned responses, fallback answers
+* Conversation logs for improvement
+* Button-based quick actions in chat (e.g., “Suggest portfolio”)
+* Escalation to support ticket (if required)
+
+---
+
+## 9) UI / UX & Visualizations
+
+* Responsive design (desktop + mobile)
+* Dashboard cards (balance, active contests, suggestions)
+* Charts: line (price/forecast), bar (performance), pie (sector distribution)
+* Live updating values (websockets or polling)
+* Modal dialogs for confirmations
+* Smooth onboarding & tutorial/tooltip flow
+
+---
+
+## 10) Notifications & Alerts
+
+* Email & in-app notifications (contest started/ended, ranks, anomalies)
+* Push notifications (optional via Firebase)
+* Admin alerts for suspicious activity
+
+---
+
+## 11) Security & Compliance
+
+* Hash & salt passwords (bcrypt)
+* HTTPS (on production)
+* Input validation & sanitization (prevent XSS / SQLi)
+* CSRF protection
+* Rate limiting (APIs)
+* Logging & monitoring (errors, suspicious activity)
+* Data backups (MongoDB dump)
+* Access control for Admin endpoints
+* Telemetry opt-out
+
+---
+
+## 12) DevOps & Scheduling
+
+* Background worker / scheduler for:
+
+  * Contest start/end jobs
+  * Real-time price polling
+  * ML retraining
+  * Leaderboard computation (batch job)
+* Use Celery / RQ for background tasks
+* Logging & alerts (Sentry / simple logging)
+* Environment config & secrets management
+* Deployment targets: Heroku / Railway / Render / VPS
+
+---
+
+## 13) Testing & QA
+
+* Unit tests (backend logic)
+* Integration tests (API)
+* Frontend UI tests (basic)
+* Load testing for contest events (spike simulation)
+* Manual UAT (user flows)
+
+---
+
+## 14) Documentation & Deliverables
+
+* README + setup instructions
+* API documentation (Swagger / simple docs)
+* ER / collection schema diagrams
+* ML model training & evaluation notes
+* Final report, presentation slides, demo video
+
+---
+
+## 15) Optional / Advanced
+
+* Real-money integration (requires legal/regulatory compliance) — do only if approved
+* Mobile app (React Native)
+* Social features (friends, chat)
+* Tiered contests (beginner / pro)
+* Gamification: badges, levels, achievements
+
+---
+
+# Database Collections (essential + main fields)
+
+* `users` — `_id, name, email, password_hash, role, created_at, stats, wallet_balance, settings`
+* `contests` — `_id, name, start_time, end_time, stock_list, entry_fee, rules, status, created_by`
+* `portfolios` — `_id, user_id, contest_id, picks: [{ticker, qty, price_at_submit}], submit_time, final_value`
+* `stocks` — `ticker, name, sector, latest_price, last_updated, metadata`
+* `prices` — `ticker, date, open, high, low, close, volume` (historical)
+* `leaderboards` — `contest_id, standings: [{user_id, rank, value}]`
+* `transactions` — `user_id, type, amount, reason, timestamp`
+* `ml_models` — `model_name, version, metrics, last_trained, path`
+* `chat_messages` — `user_id, message, intent, response, timestamp`
+* `logs` — `level, message, context, timestamp`
+* `settings` — site-wide configs, API keys (encrypted)
+
+---
+
+# API Endpoints (main)
+
+* `POST /api/auth/signup` — create user
+* `POST /api/auth/login` — login
+* `GET /api/contests` — list contests
+* `GET /api/contest/:id` — contest details
+* `POST /api/contest/:id/join` — join contest / submit portfolio
+* `POST /api/contest` — (admin) create contest
+* `GET /api/user/:id/portfolios` — user history
+* `GET /api/leaderboard/:contestId`
+* `GET /api/stocks/:ticker/price`
+* `POST /api/ml/recommend` — get portfolio recommendations
+* `POST /api/chat` — chatbot endpoint
+* `GET /api/admin/stats` — admin analytics
+* Websocket endpoints: `/ws/contest/:id` for live updates
+
+---
+
+# Working / Runtime Flow (step-by-step)
+
+---
+
+## A. Onboarding & Setup
+
+1. User signs up → email verification → logs in.
+2. System creates user record in `users` and initial virtual wallet balance.
+3. Optional: user sets preferences (risk-level, favorite sectors).
+
+---
+
+## B. Contest Creation (Admin)
+
+1. Admin configures contest: name, start/end times, allowed tickers, entry fee, prize rules.
+2. Contest record saved to `contests`.
+3. Scheduler sets a job to change contest `status` at start\_time -> `Live`, and at end\_time -> `Ended`.
+
+---
+
+## C. Joining a Contest (User)
+
+1. User browses `GET /api/contests`.
+2. Clicks a contest → views allowed stocks & current prices (fetched from `stocks` + `prices` collection or real-time API).
+3. User builds portfolio under rules (budget cap). Option to click “Auto-suggest”:
+
+   * Backend calls `/api/ml/recommend` which uses:
+
+     * Latest model predictions
+     * Sentiment scores
+     * User history for personalization
+   * Recommender returns suggested picks.
+4. User submits portfolio -> Endpoint `POST /api/contest/:id/join`.
+5. Portfolio document created. Wallet balance adjusted (entry fee deducted).
+6. System returns confirmation.
+
+---
+
+## D. Contest Execution (Live)
+
+1. At contest start:
+
+   * Picks are frozen.
+   * System opens `Live` state.
+2. Real-time price fetcher (background worker) polls API every X seconds or via websockets and updates player portfolio valuations.
+3. For each interval or at close, scoring script calculates each portfolio’s current value using latest prices.
+4. Updates pushed via websocket to users watching that contest.
+5. Cheating detector runs periodically (e.g., pick patterns, mass auto-requests). Flags suspicious accounts.
+
+---
+
+## E. Contest End & Result
+
+1. At contest end\_time:
+
+   * Final valuations computed.
+   * Leaderboard created & persisted.
+   * Prizes distributed (virtual coins) to winners (transactions recorded).
+   * Notifications sent to participants.
+2. Admin can view/export contest results.
+
+---
+
+## F. Chatbot Flow (example)
+
+1. User opens chat & types: “Suggest portfolio for today.”
+2. Frontend posts message to `/api/chat`.
+3. Chatbot NLU classifies intent (`recommend_portfolio`) and extracts entities.
+4. Bot calls ML recommender API for suggestions.
+5. Bot returns suggested portfolio, with confidence and brief rationale (e.g., “Based on predicted momentum and positive news sentiment, consider these 3 stocks.”)
+6. User can “Apply suggestions” which triggers automatic portfolio creation.
+
+---
+
+## G. ML Model Training & Update Flow
+
+1. Data collector fetches historical prices & news daily (background job).
+2. Training job (scheduled nightly/weekly):
+
+   * Generate features (technical indicators, sentiment).
+   * Train model, validate on holdout set.
+   * Save model version & metrics to `ml_models`.
+   * If metrics better than current production model, swap and notify admin.
+3. Recommendations use the deployed production model.
+
+---
+
+## H. Admin Tasks & Monitoring
+
+* Admin monitors live contests, ML performance, and system logs.
+* If an issue (data source down), switch to fallback API or pause contests.
+
+---
+
+## I. Error & Edge Cases
+
+* API rate limits → use caching & alert admin
+* API outage → show stale prices with disclaimer
+* Contest dispute → admin UI for manual adjustments
+* Duplicate or late submissions → enforce time freeze rules
+
+---
+
+# Non-functional Requirements (brief)
+
+* Scalability: background workers for load during contest spikes
+* Performance: leaderboard calculations optimized (use sorted sets / pre-computed)
+* Availability: prefer scheduled maintenance windows
+* Backup: nightly DB backups
+* Logging & observability
+
+---
+
+# Next options (pick what you want me to do next)
+
+* I can **prioritize features** into a version-1 (MVP) scope for Sem-7 and Sem-8.
+* Or I can **generate the folder structure + starter Flask app + minimal DB schema** for the MVP now.
+* Or I can **create a sequence of sprints / milestone timeline** (week-by-week).
+
+Tell me which of these to start and I’ll deliver the next artifact immediately.
+
+
+
+
+
+🚀 Implementation Plan
+Phase 1: Stock Data Foundation
+Alpha Vantage API setup for top 100 NSE stocks
+Database models: stocks, portfolios, transactions
+Real-time price fetching service
+
+Phase 2: Virtual Trading
+Portfolio creation with entry fee as virtual money
+Buy/sell system with decimal quantities
+Real-time portfolio valuation
+
+Phase 3: Contest Integration
+Market hours validation (9:15 AM - 3:30 PM, Mon-Fri)
+Contest-specific portfolios
+Real-time scoring and leaderboard
+
+Phase 4: UI & Charts
+Stock browser with search/filter
+Trading interface
+Portfolio dashboard with charts
+Contest leaderboard

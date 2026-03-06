@@ -1,0 +1,367 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - TradeQuest{% endblock %}
+
+{% block content %}
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+  :root {
+    --bull: #00ff9d;
+    --bear: #ff4d4d;
+    --neon-blue: #00f0ff;
+    --neon-purple: #d400ff;
+    --dark: #0a0e14;
+    --card: #111827;
+    --card-hover: #1e293b;
+    --glow: rgba(0, 255, 157, 0.4);
+    --glass-bg: rgba(17, 24, 39, 0.75);
+    --glass-border: rgba(0, 240, 255, 0.18);
+    --text-primary: #f1f5f9;
+    --text-muted: #94a3b8;
+  }
+
+  body {
+    background: var(--dark);
+    color: var(--text-primary);
+  }
+
+  .dashboard-container {
+    max-width: 1400px;
+    margin: 2.5rem auto;
+    padding: 0 1.5rem;
+  }
+
+  .dashboard-title {
+    color: var(--bull);
+    text-shadow: 0 0 16px var(--glow);
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    text-align: center;
+    margin-bottom: 3rem;
+    font-size: 2.6rem;
+  }
+
+  .admin-card {
+    background: var(--card);
+    border: 1px solid #334155;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 25px var(--glow);
+    transition: all 0.35s ease;
+    margin-bottom: 2rem;
+  }
+
+  .admin-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.7), 0 0 50px var(--glow);
+    border-color: var(--neon-blue);
+  }
+
+  .card-header {
+    background: linear-gradient(90deg, #1e293b, #111827);
+    border-bottom: 1px solid #334155;
+    padding: 1.25rem 1.75rem;
+    font-weight: 700;
+    font-size: 1.3rem;
+    color: var(--bull);
+  }
+
+  .card-body {
+    padding: 1.75rem;
+  }
+
+  .table {
+    color: var(--text-primary);
+  }
+
+  .table thead th {
+    background: #1e293b;
+    color: var(--neon-blue);
+    border-bottom: 2px solid #334155;
+  }
+
+  .table-hover tbody tr:hover {
+    background: rgba(0, 240, 255, 0.08);
+  }
+
+  .btn-action {
+    transition: all 0.25s;
+  }
+
+  .btn-action:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 15px var(--glow);
+  }
+
+  /* Chart Containers */
+  .chart-card {
+    height: 380px;
+    background: var(--card);
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  }
+
+  .chart-title {
+    color: var(--neon-blue);
+    font-weight: 700;
+    margin-bottom: 1.2rem;
+    text-align: center;
+  }
+
+  /* Responsive */
+  @media (max-width: 992px) {
+    .dashboard-title { font-size: 2.2rem; }
+    .chart-card { height: 340px; }
+  }
+
+  @media (max-width: 768px) {
+    .dashboard-container { padding: 0 1rem; }
+    .admin-card { margin-bottom: 1.5rem; }
+    .chart-card { height: 320px; }
+  }
+
+  @media (max-width: 576px) {
+    .dashboard-title { font-size: 1.9rem; }
+    .card-body { padding: 1.25rem; }
+  }
+</style>
+
+<div class="dashboard-container">
+  <h1 class="dashboard-title">Admin Control Center</h1>
+
+  <!-- Analytics Overview -->
+  <div class="row g-4 mb-5">
+    <!-- Players Pie Chart -->
+    <div class="col-lg-6 col-xl-4">
+      <div class="chart-card">
+        <h5 class="chart-title">Players Overview</h5>
+        <canvas id="playersPieChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Contest Participation Line Chart -->
+    <div class="col-lg-6 col-xl-8">
+      <div class="chart-card">
+        <h5 class="chart-title">Contest Participation (Last 30 Days)</h5>
+        <canvas id="contestsLineChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Player Management -->
+  <div class="admin-card mb-5">
+    <div class="card-header">Registered Players</div>
+    <div class="card-body">
+      {% if players %}
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead>
+              <tr>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in players %}
+              <tr>
+                <td><a href="/admin/user/{{ p.username }}">{{ p.username }}</a></td>
+                <td>{{ p.email if p.email else "N/A" }}</td>
+                <td>
+                  <a class="btn btn-sm btn-outline-primary btn-action" href="/admin/user/{{ p.username }}">View Profile</a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-muted text-center py-4">No players registered yet.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Stock Management -->
+  <div class="admin-card mb-5">
+    <div class="card-header">Stock Management</div>
+    <div class="card-body">
+      <p class="text-muted mb-3">Refresh market data from provider</p>
+      <button class="btn btn-warning btn-lg px-5" onclick="updateStocks()">
+        <span id="update-text">Update Stock Prices</span>
+        <span id="update-spinner" class="spinner-border spinner-border-sm ms-2" style="display: none;"></span>
+      </button>
+      <div id="update-status" class="mt-3 fw-bold"></div>
+    </div>
+  </div>
+
+  <!-- Create Contest -->
+  <div class="admin-card">
+    <div class="card-header">Create New Contest</div>
+    <div class="card-body">
+      <form method="POST" action="{{ url_for('create_contest') }}">
+        
+        <div class="row g-4">
+          <!-- Title -->
+          <div class="col-md-6">
+            <label for="title" class="form-label">Contest Title</label>
+            <input type="text" class="form-control" id="title" name="title" required>
+          </div>
+
+          <!-- Subtitle -->
+          <div class="col-md-6">
+            <label for="subtitle" class="form-label">Contest Subtitle</label>
+            <input type="text" class="form-control" id="subtitle" name="subtitle" required>
+          </div>
+
+          <!-- Entry Fee -->
+          <div class="col-md-4">
+            <label for="entry_fee" class="form-label">Entry Fee (₹)</label>
+            <input type="number" class="form-control" id="entry_fee" name="entry_fee" required>
+          </div>
+
+          <!-- Capacity -->
+          <div class="col-md-4">
+            <label for="capacity" class="form-label">Max Players</label>
+            <input type="number" class="form-control" id="capacity" name="capacity" required>
+          </div>
+
+          <!-- Number of Winners -->
+          <div class="col-md-4">
+            <label for="num_winners" class="form-label">Number of Winners</label>
+            <input type="number" class="form-control" id="num_winners" name="num_winners" required>
+          </div>
+
+          <!-- Custom Prizes -->
+          <div class="col-12">
+            <label class="form-label">Custom Prize Distribution (Optional)</label>
+            <small class="d-block text-muted mb-2">Leave empty for auto distribution</small>
+            <div class="row g-3" id="prizes">
+              <div class="col-md-4">
+                <input type="number" class="form-control" name="custom_prizes" placeholder="Prize for Rank 1">
+              </div>
+              <div class="col-md-4">
+                <input type="number" class="form-control" name="custom_prizes" placeholder="Prize for Rank 2">
+              </div>
+              <div class="col-md-4">
+                <input type="number" class="form-control" name="custom_prizes" placeholder="Prize for Rank 3">
+              </div>
+            </div>
+          </div>
+
+          <!-- Start & End Time -->
+          <div class="col-md-6">
+            <label for="start_time" class="form-label">Start Date & Time</label>
+            <input type="datetime-local" class="form-control" id="start_time" name="start_time" required>
+          </div>
+
+          <div class="col-md-6">
+            <label for="end_time" class="form-label">End Date & Time</label>
+            <input type="datetime-local" class="form-control" id="end_time" name="end_time" required>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-success w-100 mt-4 py-3 fw-bold fs-5">
+          Create Contest
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Chart.js Initialization with REAL backend data -->
+<script>
+  // Players Pie Chart
+  const ctxPie = document.getElementById('playersPieChart').getContext('2d');
+  new Chart(ctxPie, {
+    type: 'pie',
+    data: {
+      labels: {{ players_data["labels"] | tojson }},
+      datasets: [{
+        data: {{ players_data["values"] | tojson }},
+        backgroundColor: {{ players_data.colors | tojson }},
+        borderWidth: 1,
+        borderColor: '#0f172a'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: { color: '#f1f5f9', font: { size: 14 } }
+        }
+      }
+    }
+  });
+
+  // Contest Participation Line Chart
+  const ctxLine = document.getElementById('contestsLineChart').getContext('2d');
+  new Chart(ctxLine, {
+    type: 'line',
+    data: {
+      labels: {{ contests_data["labels"] | tojson }},
+      datasets: [{
+        label: 'Participants',
+        data: {{ contests_data["values"] | tojson }},
+        borderColor: '#00f0ff',
+        backgroundColor: 'rgba(0, 240, 255, 0.15)',
+        tension: 0.4,
+        fill: true,
+        pointBackgroundColor: '#00f0ff',
+        pointBorderColor: '#0f172a',
+        pointRadius: 5
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          beginAtZero: true,
+          grid: { color: '#334155' },
+          ticks: { color: '#f1f5f9' }
+        },
+        x: {
+          grid: { color: '#334155' },
+          ticks: { color: '#f1f5f9' }
+        }
+      },
+      plugins: {
+        legend: { labels: { color: '#f1f5f9' } }
+      }
+    }
+  });
+
+  // Your existing updateStocks function (unchanged)
+  async function updateStocks() {
+    const button = document.querySelector('#update-text');
+    const spinner = document.querySelector('#update-spinner');
+    const status = document.querySelector('#update-status');
+    
+    button.textContent = 'Updating...';
+    spinner.style.display = 'inline-block';
+    status.innerHTML = '<div class="text-info">Fetching stock data...</div>';
+    
+    try {
+      const response = await fetch('/api/update-stocks');
+      const data = await response.json();
+      
+      if (response.ok) {
+        status.innerHTML = `<div class="text-success">✅ Updated ${data.count} stocks!</div>`;
+      } else {
+        status.innerHTML = `<div class="text-danger">❌ ${data.error}</div>`;
+      }
+    } catch (error) {
+      status.innerHTML = `<div class="text-danger">❌ Network error</div>`;
+    } finally {
+      button.textContent = 'Update Stock Prices';
+      spinner.style.display = 'none';
+    }
+  }
+</script>
+
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}User Profile{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 720px;">
+  <h3 class="mb-3">👤 Profile: {{ p.username }}</h3>
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-6"><strong>Email:</strong> {{ p.email or 'N/A' }}</div>
+        <div class="col-md-6"><strong>Full Name:</strong> {{ p.full_name or 'N/A' }}</div>
+        <div class="col-md-6"><strong>City:</strong> {{ p.city or 'N/A' }}</div>
+        <div class="col-md-6"><strong>State:</strong> {{ p.state or 'N/A' }}</div>
+        <div class="col-md-6"><strong>Country:</strong> {{ p.country or 'N/A' }}</div>
+        <div class="col-md-6"><strong>Phone:</strong> {{ p.phone or 'N/A' }}</div>
+        <div class="col-12"><strong>Bio:</strong> {{ p.bio or 'N/A' }}</div>
+        <div class="col-12"><strong>Wallet:</strong> ₹{{ p.wallet }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+

@@ -1,0 +1,28 @@
+Base Formula:
+Total Score = Profit_Points + Diversification_Bonus + Risk_Bonus + Momentum_Bonus
+
+1. Profit Points (Primary)
+Profit_Points = (Final_Portfolio_Value - Entry_Fee) × 10
+Example: Entry ₹1000, Final ₹1200 → Profit ₹200 → 2000 points
+
+2. Diversification Bonus
+Diversification_Bonus = (Number_of_Stocks_Invested × 50) + (Sector_Diversity × 100)
+Per Stock: +50 points for each stock invested
+Sector Diversity: +100 points per different sector (max 10 sectors = 1000 points)
+Max Bonus: ~1500 points (10 stocks × 50 + 10 sectors × 100)
+
+3. Risk Management Bonus
+Risk_Bonus = (Profitable_Stocks × 200) - (Loss_Making_Stocks × 100)
+Winning Stocks: +200 points each
+Losing Stocks: -100 points each
+Example: 7 profitable, 3 losing → (7×200) - (3×100) = 1100 points
+
+4. Momentum Bonus
+Momentum_Bonus = (Top_Performer_Weight × 500)
+Top Stock: +500 points if your best performing stock is >20% gain
+Consistency: +200 points if portfolio has no stocks with >10% loss
+
+🏆 Ranking Logic
+Primary: Total Score (descending)
+Tiebreaker: Higher final portfolio value
+Final Tiebreaker: Earlier join time (first-come advantage)

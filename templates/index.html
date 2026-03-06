@@ -1,0 +1,403 @@
+{% extends "base.html" %}
+{% block title %}TradeQuest - Fantasy Trading Arena{% endblock %}
+
+{% block content %}
+
+<!-- Custom Styles - Neon Cyberpunk Gaming Theme + Responsive Hero -->
+<style>
+  :root {
+    --bull: #00ff9d;
+    --bear: #ff4d4d;
+    --neon-blue: #00f0ff;
+    --neon-purple: #d400ff;
+    --dark: #0a0e14;
+    --card: #0f1620;
+    --glow: rgba(0, 255, 157, 0.6);
+  }
+
+  body { 
+    background: var(--dark); 
+    color: #e0e7ff; 
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    overflow-x: hidden;
+    background-image: 
+      radial-gradient(circle at 10% 20%, rgba(0,255,157,0.08) 0%, transparent 20%),
+      radial-gradient(circle at 90% 80%, rgba(255,77,77,0.08) 0%, transparent 20%);
+    position: relative;
+  }
+
+  /* Particle Background */
+  #particles {
+    position: fixed; inset: 0; pointer-events: none; z-index: -1; opacity: 0.4;
+  }
+
+  /* Animations */
+  @keyframes surgeIn { to { opacity:1; transform:translateY(0) scale(1); } }
+  @keyframes neonPulse { 0%,100% { text-shadow: 0 0 10px var(--bull), 0 0 20px var(--bull); } 50% { text-shadow: 0 0 30px var(--bull), 0 0 60px var(--bull); } }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+  @keyframes glitch { 0% { text-shadow: 2px 0 #ff4d4d, -2px 0 #00ff9d; } 20% { text-shadow: -2px 0 #ff4d4d, 2px 0 #00ff9d; } 40% { text-shadow: 0; } }
+
+  .animate-surge { opacity: 0; transform: translateY(80px) scale(0.9); animation: surgeIn 1.2s ease-out forwards; }
+  .animate-neon { animation: neonPulse 3s infinite alternate; }
+  .animate-float { animation: float 6s infinite ease-in-out; }
+  .animate-glitch { animation: glitch 2s infinite; }
+
+  /* Hero */
+  .hero-section {
+    min-height: 100vh;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background-color: var(--dark);
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background-image: url('https://images.stockcake.com/public/7/d/b/7dbc6725-d625-4d42-92c9-2702891dc8db/bulls-bears-battle-stockcake.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    z-index: 0;
+  }
+
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgba(10,14,20,0.85), rgba(10,14,20,0.92));
+    z-index: 1;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    padding: 2rem;
+    max-width: 1200px;
+  }
+
+  .hero-title { 
+    font-size: 5.5rem; 
+    font-weight: 900; 
+    letter-spacing: -2px; 
+    margin-bottom: 0.5rem; 
+  }
+  .hero-subtitle { 
+    font-size: 2rem; 
+    font-weight: 500; 
+    margin-bottom: 2.5rem; 
+  }
+
+  .btn-game {
+    background: linear-gradient(45deg, var(--bull), #00c97e, var(--neon-blue));
+    border: none; 
+    padding: 14px 32px; 
+    font-size: 1.3rem; 
+    font-weight: bold;
+    box-shadow: 0 0 25px var(--glow); 
+    transition: all 0.4s;
+    color: black;
+  }
+  .btn-game:hover { 
+    transform: scale(1.12) translateY(-8px); 
+    box-shadow: 0 0 50px var(--glow); 
+  }
+
+  /* Responsive Hero */
+  @media (max-width: 992px) {
+    .hero-title { font-size: 4.2rem; }
+    .hero-subtitle { font-size: 1.6rem; }
+  }
+  @media (max-width: 768px) {
+    .hero-section { min-height: 85vh; }
+    .hero-title { font-size: 3.5rem; }
+    .hero-subtitle { font-size: 1.4rem; }
+    .btn-game { padding: 12px 28px; font-size: 1.1rem; }
+    .hero-overlay { background: linear-gradient(rgba(10,14,20,0.88), rgba(10,14,20,0.95)); }
+  }
+  @media (max-width: 576px) {
+    .hero-title { font-size: 2.8rem; letter-spacing: -1px; }
+    .hero-subtitle { font-size: 1.2rem; }
+  }
+
+  /* Feature Cards */
+  .feature-card {
+    background: linear-gradient(145deg, #121822, #0a0e14);
+    border: 2px solid transparent;
+    border-image: linear-gradient(45deg, var(--bull), var(--neon-blue)) 1;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.6), inset 0 0 15px rgba(0,255,157,0.1);
+    transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    perspective: 1200px;
+    overflow: hidden;
+    color: #f0f4ff;
+    border-radius: 16px;
+  }
+
+  .feature-card:hover {
+    transform: translateY(-20px) rotateX(8deg);
+    box-shadow: 0 25px 60px rgba(0,255,157,0.4), 0 0 40px var(--glow);
+    border-image: linear-gradient(45deg, #00ff9d, #00f0ff, #d400ff) 1;
+  }
+
+  .feature-icon { 
+    font-size: 4.5rem; 
+    margin-bottom: 1.2rem; 
+    filter: drop-shadow(0 0 15px var(--bull)); 
+  }
+  .feature-title { 
+    font-size: 1.6rem; 
+    font-weight: 800; 
+    color: var(--bull); 
+    margin-bottom: 0.8rem; 
+  }
+  .feature-text { 
+    font-size: 1.1rem; 
+    line-height: 1.6; 
+    color: #d1d9ff; 
+  }
+
+  .feature-img { 
+    width: 100%; 
+    height: 180px; 
+    object-fit: cover; 
+    filter: brightness(1.1) contrast(1.2); 
+    border-bottom: 3px solid var(--bull); 
+  }
+
+  /* Steps */
+  .step-card {
+    background: linear-gradient(135deg, #1a2230, #0f1620);
+    border: 1px solid var(--neon-blue);
+    box-shadow: 0 0 25px rgba(0,240,255,0.2);
+    border-radius: 16px;
+  }
+  .step-number {
+    background: linear-gradient(45deg, var(--bull), var(--neon-blue));
+    box-shadow: 0 0 30px var(--glow);
+    width: 70px;
+    height: 70px;
+    line-height: 70px;
+    font-size: 1.8rem;
+  }
+
+  /* Leaderboard */
+  .leaderboard-table {
+    background: #0b111a;
+    border: 2px solid var(--neon-blue);
+    box-shadow: 0 0 40px rgba(0,240,255,0.3);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .leaderboard-table th { 
+    background: linear-gradient(90deg, var(--bull), var(--neon-purple)); 
+    color: black; 
+  }
+
+  /* Floating Chat Bubble (now just a link) */
+  .chat-bubble {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 70px;
+    height: 70px;
+    background: linear-gradient(135deg, var(--bull), #00c97e);
+    border-radius: 50%;
+    box-shadow: 0 8px 30px rgba(0,255,157,0.5), 0 0 20px var(--glow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.2rem;
+    cursor: pointer;
+    z-index: 9999;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .chat-bubble:hover {
+    transform: scale(1.15) rotate(8deg);
+    box-shadow: 0 12px 40px rgba(0,255,157,0.7), 0 0 35px var(--glow);
+  }
+
+  @media (max-width: 576px) {
+    .chat-bubble {
+      width: 64px;
+      height: 64px;
+      font-size: 2rem;
+      bottom: 20px;
+      right: 20px;
+    }
+  }
+</style>
+
+<!-- Particle Canvas -->
+<canvas id="particles"></canvas>
+
+<!-- Hero Section -->
+<section class="hero-section text-white">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <h1 class="hero-title animate-surge animate-neon animate-glitch">TRADEQUEST</h1>
+    <p class="hero-subtitle animate-surge" style="animation-delay: 0.4s;">
+      🐂 BATTLE BULLS vs BEARS 🐻 • FANTASY TRADING ARENA • LEVEL UP YOUR PORTFOLIO
+    </p>
+    <div class="d-flex flex-wrap justify-content-center gap-4">
+      <a href="{{ url_for('contest_list') }}" class="btn btn-game animate-surge">ENTER THE ARENA</a>
+      <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg animate-surge" style="animation-delay: 0.2s;">LOGIN</a>
+      <a href="{{ url_for('signup') }}" class="btn btn-warning btn-lg animate-surge" style="animation-delay: 0.3s;">SIGN UP</a>
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="py-5 container">
+  <h2 class="text-center fw-bold mb-5 animate-neon" style="color: var(--bull); font-size: 3.2rem;">
+    UNLOCK YOUR TRADING SUPERPOWERS
+  </h2>
+  <div class="row g-5">
+    <div class="col-md-4">
+      <div class="feature-card shadow-lg p-4 text-center animate-surge">
+        <img src="https://images.stockcake.com/public/7/d/b/7dbc6725-d625-4d42-92c9-2702891dc8db/bulls-bears-battle-stockcake.jpg" alt="Bulls vs Bears" class="feature-img">
+        <i class="bi bi-trophy-fill feature-icon"></i>
+        <h5 class="feature-title">GAMIFIED BATTLES 🎮</h5>
+        <p class="feature-text">Real-time market data + fantasy portfolios. Compete, rank up, dominate leaderboards!</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="feature-card shadow-lg p-4 text-center animate-surge" style="animation-delay: 0.2s;">
+        <img src="https://images.stockcake.com/public/e/f/5/ef58e197-5d3e-49b8-a668-3c6ae36d4e88/neon-dashboard-dreams-stockcake.jpg" alt="AI Oracle" class="feature-img">
+        <i class="bi bi-robot feature-icon"></i>
+        <h5 class="feature-title">AI ORACLE 🤖</h5>
+        <p class="feature-text">Next-gen predictions, trend spotting, smart trade alerts — your unfair advantage 24/7.</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="feature-card shadow-lg p-4 text-center animate-surge" style="animation-delay: 0.4s;">
+        <img src="https://thumbs.dreamstime.com/b/cyberpunk-inspired-d-render-neon-trading-charts-server-wall-dark-background-369168761.jpg" alt="Live Action" class="feature-img">
+        <i class="bi bi-graph-up-arrow feature-icon"></i>
+        <h5 class="feature-title">LIVE ARENA ⚡</h5>
+        <p class="feature-text">Feel the rush — watch candles move, execute trades, claim victory in real-time contests.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section class="py-5 bg-gradient-dark">
+  <div class="container text-center">
+    <h2 class="fw-bold mb-5 animate-neon" style="color: var(--bull); font-size: 3rem;">
+      YOUR QUEST TO LEGENDARY STATUS
+    </h2>
+    <div class="row g-4 justify-content-center">
+      <div class="col-md-3 col-6">
+        <div class="step-card p-4 animate-float">
+          <span class="step-number d-inline-block rounded-circle fw-bold mb-3">1</span>
+          <h5 class="mt-3">JOIN THE GAME</h5>
+          <p>Sign up free — enter the arena instantly.</p>
+        </div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="step-card p-4 animate-float" style="animation-delay: 0.5s;">
+          <span class="step-number d-inline-block rounded-circle fw-bold mb-3">2</span>
+          <h5 class="mt-3">CHOOSE BATTLE</h5>
+          <p>Pick daily/weekly contests — virtual capital ready.</p>
+        </div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="step-card p-4 animate-float" style="animation-delay: 1s;">
+          <span class="step-number d-inline-block rounded-circle fw-bold mb-3">3</span>
+          <h5 class="mt-3">TRADE & FIGHT</h5>
+          <p>Execute trades — ride the market waves.</p>
+        </div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="step-card p-4 animate-float" style="animation-delay: 1.5s;">
+          <span class="step-number d-inline-block rounded-circle fw-bold mb-3">4</span>
+          <h5 class="mt-3">CLAIM GLORY</h5>
+          <p>Top rank = prizes, badges, eternal fame.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Leaderboard Preview -->
+<section class="py-5 container">
+  <h2 class="text-center fw-bold mb-5 animate-neon" style="color: var(--bull);">LIVE LEADERBOARD</h2>
+  <div class="leaderboard-table mx-auto" style="max-width: 800px;">
+    <table class="table table-dark table-striped mb-0">
+      <thead>
+        <tr><th>RANK</th><th>TRADER</th><th>VALUE</th><th>GAIN</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1 🥇</td><td>NeonBull</td><td>$2.4M</td><td class="text-success">+42%</td></tr>
+        <tr><td>2 🥈</td><td>ShadowBear</td><td>$2.1M</td><td class="text-success">+35%</td></tr>
+        <tr><td>3 🥉</td><td>CyberHawk</td><td>$1.9M</td><td class="text-success">+28%</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="py-5 text-center">
+  <div class="container">
+    <h2 class="fw-bold mb-4 animate-neon" style="color: var(--bull); font-size: 3.5rem;">
+      READY TO DOMINATE?
+    </h2>
+    <a href="{{ url_for('signup') }}" class="btn btn-game btn-lg">START YOUR LEGEND</a>
+  </div>
+</section>
+
+<!-- Floating Chat Bubble – now just a link to full chatbot page -->
+<a href="{{ url_for('chatbot') }}" class="chat-bubble" title="Open Chat Assistant">🤖</a>
+
+{% endblock %}
+
+{% block scripts %}
+
+<!-- Particle Animation -->
+<script>
+  const canvas = document.getElementById('particles');
+  if (canvas) {
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const particlesArray = [];
+    for (let i = 0; i < 80; i++) {
+      particlesArray.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        radius: Math.random() * 2 + 1,
+        speed: Math.random() * 0.5 + 0.1,
+        color: Math.random() > 0.5 ? 'rgba(0,255,157,0.6)' : 'rgba(0,240,255,0.4)'
+      });
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particlesArray.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+        p.y -= p.speed;
+        if (p.y < 0) p.y = canvas.height;
+      });
+      requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+
+    window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+  }
+</script>
+
+<!-- No more popup chat script needed -->
+
+{% endblock %}

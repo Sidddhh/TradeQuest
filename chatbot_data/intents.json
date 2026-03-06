@@ -1,0 +1,111 @@
+{
+  "intents": [
+    {
+      "tag": "greeting",
+      "patterns": ["hi", "hello", "hey", "good morning", "good evening"],
+      "responses": [
+        "Hello! I'm your TradeQuest assistant. How can I help you today?",
+        "Hi there! Ask me about TradeQuest or stock market concepts."
+      ]
+    },
+    {
+      "tag": "project_overview",
+      "patterns": ["what is tradequest", "about this app", "project info", "what can i do here"],
+      "responses": [
+        "TradeQuest is a stock market learning app with contests. Players join contests, build virtual portfolios, and compete on leaderboards.",
+        "In TradeQuest you can sign up, join contests with an entry fee, practice trading concepts, and track performance on leaderboards."
+      ]
+    },
+    {
+      "tag": "account_wallet",
+      "patterns": ["wallet", "balance", "starting money", "how much money do i have"],
+      "responses": [
+        "Players start with ₹10000 virtual balance. You can use it to join contests and practice trading decisions.",
+        "Your starting wallet is ₹10000. Joining contests deducts the entry fee."
+      ]
+    },
+    {
+      "tag": "contests",
+      "patterns": ["how contests work", "join contest", "entry fee", "prizes", "winners"],
+      "responses": [
+        "Contests have a title, entry fee, capacity, and prize distribution. Join from your dashboard; entry fee is deducted from your wallet.",
+        "To join a contest, go to your dashboard, view available contests, and press Join. Each contest shows entry fee, capacity, and timing."
+      ]
+    },
+    {
+      "tag": "leaderboard",
+      "patterns": ["leaderboard", "rank", "scores"],
+      "responses": [
+        "Leaderboards show top performers for each contest based on returns or scoring rules.",
+        "You can view the leaderboard from the navbar to see rankings."
+      ]
+    },
+    {
+      "tag": "pe_ratio",
+      "patterns": ["what is pe ratio", "p/e", "price to earnings", "pe"],
+      "responses": [
+        "P/E compares price to earnings per share. Use within sector; higher can imply growth expectations."
+      ]
+    },
+    {
+      "tag": "debt_to_equity",
+      "patterns": ["debt to equity", "d/e", "de ratio"],
+      "responses": [
+        "D/E measures leverage: debt relative to equity. Compare to industry norms."
+      ]
+    },
+    {
+      "tag": "pb_ratio",
+      "patterns": ["price to book", "p/b", "pb ratio"],
+      "responses": [
+        "P/B compares price to book value per share. Useful for asset-heavy firms."
+      ]
+    },
+    {
+      "tag": "roe",
+      "patterns": ["return on equity", "roe"],
+      "responses": [
+        "ROE shows profit generated from equity; stable, higher ROE is better."
+      ]
+    },
+    {
+      "tag": "roce",
+      "patterns": ["roce", "return on capital employed"],
+      "responses": [
+        "ROCE measures returns from total capital (debt + equity) used in the business."
+      ]
+    },
+    {
+      "tag": "eps",
+      "patterns": ["eps", "earnings per share"],
+      "responses": [
+        "EPS is profit per share; a key input to P/E."
+      ]
+    },
+    {
+      "tag": "dividend_yield",
+      "patterns": ["dividend yield", "dividend"],
+      "responses": [
+        "Dividend yield is annual dividend relative to price; check payout sustainability."
+      ]
+    },
+    {
+      "tag": "risk_disclaimer",
+      "patterns": ["disclaimer", "risk", "financial advice"],
+      "responses": [
+        "This chatbot is for education only and not financial advice. Always do your own research.",
+        "Educational content only; not investment advice."
+      ]
+    },
+    {
+      "tag": "fallback",
+      "patterns": [],
+      "responses": [
+        "I'm not sure about that yet. You can ask me about TradeQuest features or stock market concepts like P/E, D/E, ROE, P/B, EPS, and more.",
+        "I didn’t catch that. Try asking about contests, wallet, or finance terms (P/E, D/E, ROCE)."
+      ]
+    }
+  ]
+}
+
+

@@ -1,0 +1,308 @@
+{% extends "base.html" %}
+{% block title %}Stock Browser{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <h2 class="fw-bold text-center mb-4">📈 Stock Browser</h2>
+
+  <!-- Filters -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label for="search" class="form-label">Search Stocks</label>
+          <input type="text" class="form-control" id="search" placeholder="Search by name or symbol...">
+        </div>
+        <div class="col-md-6">
+          <label for="sector" class="form-label">Filter by Sector</label>
+          <select class="form-select" id="sector">
+            <option value="">All Sectors</option>
+            {% for sector in sectors %}
+            <option value="{{ sector }}">{{ sector }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stocks Grid -->
+  <div class="row" id="stocks-grid">
+    {% for stock in stocks %}
+    <div class="col-md-6 col-lg-4 mb-3">
+      <div class="card stock-card h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <h6 class="card-title mb-0">{{ stock.name }}</h6>
+            <span class="badge bg-secondary">{{ stock.sector }}</span>
+          </div>
+          
+          <div class="mb-2">
+            <span class="h5 text-primary">₹{{ "%.2f"|format(stock.current_price) }}</span>
+            {% if stock.change_percent >= 0 %}
+              <span class="text-success ms-2">+{{ "%.2f"|format(stock.change_percent) }}%</span>
+            {% else %}
+              <span class="text-danger ms-2">{{ "%.2f"|format(stock.change_percent) }}%</span>
+            {% endif %}
+          </div>
+          
+          <div class="row text-muted small">
+            <div class="col-6">Open: ₹{{ "%.2f"|format(stock.open_price) }}</div>
+            <div class="col-6">Volume: {{ "{:,}".format(stock.volume) }}</div>
+          </div>
+          
+          <div class="row text-muted small">
+            <div class="col-6">High: ₹{{ "%.2f"|format(stock.high_price) }}</div>
+            <div class="col-6">Low: ₹{{ "%.2f"|format(stock.low_price) }}</div>
+          </div>
+          
+          {% if stock.pe_ratio and stock.pe_ratio > 0 %}
+          <div class="mt-2">
+            <small class="text-muted">P/E: {{ "%.2f"|format(stock.pe_ratio) }}</small>
+          </div>
+          {% endif %}
+        </div>
+        
+        <div class="card-footer">
+          <button class="btn btn-outline-primary btn-sm w-100" onclick="viewStockDetail('{{ stock.symbol }}')">
+            View Details
+          </button>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Load More Button -->
+  <div class="text-center mt-4">
+    <button class="btn btn-primary" id="load-more" onclick="loadMoreStocks()">
+      Load More Stocks
+    </button>
+  </div>
+</div>
+
+<!-- Stock Detail Modal -->
+<div class="modal fade" id="stockModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="stockModalTitle">Stock Details</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="stockModalBody">
+        <!-- Stock details will be loaded here -->
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+let currentPage = 1;
+let currentSector = '';
+let currentSearch = '';
+
+function loadStocks(page = 1, sector = '', search = '') {
+  const params = new URLSearchParams({
+    limit: 100,
+    page: page
+  });
+  
+  if (sector) params.append('sector', sector);
+  if (search) params.append('search', search);
+  
+  fetch(`/api/stocks?${params}`)
+    .then(response => response.json())
+    .then(data => {
+      if (page === 1) {
+        document.getElementById('stocks-grid').innerHTML = '';
+      }
+      
+      data.forEach(stock => {
+        const stockCard = createStockCard(stock);
+        document.getElementById('stocks-grid').appendChild(stockCard);
+      });
+      
+      currentPage = page;
+      currentSector = sector;
+      currentSearch = search;
+    })
+    .catch(error => console.error('Error loading stocks:', error));
+}
+
+function createStockCard(stock) {
+  const col = document.createElement('div');
+  col.className = 'col-md-6 col-lg-4 mb-3';
+  
+  const changeClass = stock.change_percent >= 0 ? 'text-success' : 'text-danger';
+  const changeSign = stock.change_percent >= 0 ? '+' : '';
+  
+  col.innerHTML = `
+    <div class="card stock-card h-100">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <h6 class="card-title mb-0">${stock.name}</h6>
+          <span class="badge bg-secondary">${stock.sector}</span>
+        </div>
+        
+        <div class="mb-2">
+          <span class="h5 text-primary">₹${stock.current_price.toFixed(2)}</span>
+          <span class="${changeClass} ms-2">${changeSign}${stock.change_percent.toFixed(2)}%</span>
+        </div>
+        
+        <div class="row text-muted small">
+          <div class="col-6">Open: ₹${stock.open_price.toFixed(2)}</div>
+          <div class="col-6">Volume: ${stock.volume.toLocaleString()}</div>
+        </div>
+        
+        <div class="row text-muted small">
+          <div class="col-6">High: ₹${stock.high_price.toFixed(2)}</div>
+          <div class="col-6">Low: ₹${stock.low_price.toFixed(2)}</div>
+        </div>
+        
+        ${stock.pe_ratio > 0 ? `<div class="mt-2"><small class="text-muted">P/E: ${stock.pe_ratio.toFixed(2)}</small></div>` : ''}
+      </div>
+      
+      <div class="card-footer">
+        <button class="btn btn-outline-primary btn-sm w-100" onclick="viewStockDetail('${stock.symbol}')">
+          View Details
+        </button>
+      </div>
+    </div>
+  `;
+  
+  return col;
+}
+
+function viewStockDetail(symbol) {
+  fetch(`/api/stock/${symbol}`)
+    .then(response => response.json())
+    .then(data => {
+      const stock = data.stock;
+      const historicalData = data.historical_data;
+      
+      document.getElementById('stockModalTitle').textContent = stock.name;
+      document.getElementById('stockModalBody').innerHTML = `
+        <div class="row">
+          <div class="col-md-6">
+            <h6>Current Price</h6>
+            <p class="h4 text-primary">₹${stock.current_price.toFixed(2)}</p>
+            
+            <h6>Price Change</h6>
+            <p class="${stock.change_percent >= 0 ? 'text-success' : 'text-danger'}">
+              ${stock.change_percent >= 0 ? '+' : ''}${stock.change_percent.toFixed(2)}% (₹${stock.change.toFixed(2)})
+            </p>
+            
+            <h6>Market Data</h6>
+            <ul class="list-unstyled">
+              <li>Open: ₹${stock.open_price.toFixed(2)}</li>
+              <li>High: ₹${stock.high_price.toFixed(2)}</li>
+              <li>Low: ₹${stock.low_price.toFixed(2)}</li>
+              <li>Volume: ${stock.volume.toLocaleString()}</li>
+            </ul>
+          </div>
+          <div class="col-md-6">
+            <h6>Company Info</h6>
+            <ul class="list-unstyled">
+              <li>Sector: ${stock.sector}</li>
+              ${stock.pe_ratio > 0 ? `<li>P/E Ratio: ${stock.pe_ratio.toFixed(2)}</li>` : ''}
+              ${stock.dividend_yield > 0 ? `<li>Dividend Yield: ${stock.dividend_yield.toFixed(2)}%</li>` : ''}
+              ${stock.market_cap > 0 ? `<li>Market Cap: ₹${(stock.market_cap/10000000).toFixed(2)} Cr</li>` : ''}
+            </ul>
+            
+            <h6>Last Updated</h6>
+            <p class="text-muted">${new Date(stock.last_updated).toLocaleString()}</p>
+          </div>
+        </div>
+        
+        ${historicalData ? `
+          <div class="mt-4">
+            <h6>Recent Performance</h6>
+            <div class="table-responsive">
+              <table class="table table-sm">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Open</th>
+                    <th>High</th>
+                    <th>Low</th>
+                    <th>Close</th>
+                    <th>Volume</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${historicalData.slice(-10).map(day => `
+                    <tr>
+                      <td>${new Date(day.date).toLocaleDateString()}</td>
+                      <td>₹${day.open.toFixed(2)}</td>
+                      <td>₹${day.high.toFixed(2)}</td>
+                      <td>₹${day.low.toFixed(2)}</td>
+                      <td>₹${day.close.toFixed(2)}</td>
+                      <td>${day.volume.toLocaleString()}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ` : ''}
+      `;
+      
+      const modal = new bootstrap.Modal(document.getElementById('stockModal'));
+      modal.show();
+    })
+    .catch(error => {
+      console.error('Error loading stock details:', error);
+      alert('Error loading stock details');
+    });
+}
+
+function loadMoreStocks() {
+  loadStocks(currentPage + 1, currentSector, currentSearch);
+}
+
+// Event listeners
+document.getElementById('search').addEventListener('input', function() {
+  const search = this.value;
+  loadStocks(1, currentSector, search);
+});
+
+document.getElementById('sector').addEventListener('change', function() {
+  const sector = this.value;
+  loadStocks(1, sector, currentSearch);
+});
+
+// Load initial stocks
+document.addEventListener('DOMContentLoaded', function() {
+  loadStocks(1);
+  // Light auto-refresh for prices every 3s when cards exist
+  setInterval(async () => {
+    const grid = document.getElementById('stocks-grid');
+    if (!grid.children.length) return;
+    const cards = grid.querySelectorAll('.stock-card');
+    for (const card of cards) {
+      const title = card.querySelector('.card-title');
+      if (!title) continue;
+      const name = title.textContent.trim();
+      // we used symbol only when building button; find it
+      const btn = card.querySelector('button');
+      if (!btn) continue;
+      const onClick = btn.getAttribute('onclick') || '';
+      const match = onClick.match(/viewStockDetail\('(.+?)'\)/);
+      const symbol = match ? match[1] : null;
+      if (!symbol) continue;
+      try {
+        const res = await fetch(`/api/price/${symbol}`);
+        const data = await res.json();
+        if (res.ok && data && typeof data.price === 'number') {
+          const priceEl = card.querySelector('.h5.text-primary');
+          if (priceEl) priceEl.textContent = `₹${data.price.toFixed(2)}`;
+        }
+      } catch (e) { /* ignore */ }
+    }
+  }, 3000);
+});
+</script>
+{% endblock %}

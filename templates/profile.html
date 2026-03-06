@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 720px;">
+  <h3 class="mb-3">👤 Your Profile</h3>
+
+  <div class="card shadow-sm">
+    <div class="card-body">
+      {% set p = profile | default({}) %}
+      <form id="profile-form">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Username</label>
+            <input type="text" class="form-control" value="{{ user }}" disabled>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Email</label>
+            <input name="email" type="email" class="form-control" value="{{ p.email or '' }}" disabled>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Full Name</label>
+            <input name="full_name" type="text" class="form-control" value="{{ p.full_name or '' }}" disabled>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">City</label>
+            <input name="city" type="text" class="form-control" value="{{ p.city or '' }}" disabled>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">State</label>
+            <input name="state" type="text" class="form-control" value="{{ p.state or '' }}" disabled>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Country</label>
+            <input name="country" type="text" class="form-control" value="{{ p.country or '' }}" disabled>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Phone</label>
+            <input name="phone" type="text" class="form-control" value="{{ p.phone or '' }}" disabled>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Bio</label>
+            <input name="bio" type="text" class="form-control" value="{{ p.bio or '' }}" disabled>
+          </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+          <button id="edit-btn" type="button" class="btn btn-primary">Edit</button>
+          <button id="save-btn" type="submit" class="btn btn-success" style="display:none;">Save</button>
+          <button id="cancel-btn" type="button" class="btn btn-secondary" style="display:none;">Cancel</button>
+          <button id="delete-btn" type="button" class="btn btn-outline-danger ms-auto">Delete Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+  (function(){
+    const form = document.getElementById('profile-form');
+    const editBtn = document.getElementById('edit-btn');
+    const saveBtn = document.getElementById('save-btn');
+    const cancelBtn = document.getElementById('cancel-btn');
+    const inputs = Array.from(form.querySelectorAll('input[name]'));
+
+    function setEditing(editing){
+      inputs.forEach(inp => inp.disabled = !editing);
+      editBtn.style.display = editing ? 'none' : '';
+      saveBtn.style.display = editing ? '' : 'none';
+      cancelBtn.style.display = editing ? '' : 'none';
+    }
+
+    editBtn.addEventListener('click', () => setEditing(true));
+    cancelBtn.addEventListener('click', () => {
+      window.location.reload();
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {};
+      inputs.forEach(inp => payload[inp.name] = inp.value);
+      try {
+        const res = await fetch('/api/profile/update', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if(!res.ok) throw new Error('Failed');
+        setEditing(false);
+      } catch (err) {
+        alert('Could not save profile.');
+      }
+    });
+
+  })();
+</script>
+{% endblock %}
+
+

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TradeQuest | {% block title %}{% endblock %}</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+  <style>
+    :root {
+      --bull: #00ff9d;
+      --bear: #ff4d4d;
+      --neon-blue: #00f0ff;
+      --neon-purple: #d400ff;
+      --dark: #0a0e14;
+      --card: #0f1620;
+      --glow: rgba(0, 255, 157, 0.5);
+      --glass-bg: rgba(15, 22, 32, 0.65);
+      --glass-border: rgba(0, 240, 255, 0.18);
+    }
+
+    body {
+      background: var(--dark);
+      color: #e0e7ff;
+      min-height: 100vh;
+    }
+
+    .navbar {
+      background: var(--glass-bg) !important;
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--glass-border);
+      transition: all 0.3s ease;
+    }
+
+    .navbar.scrolled {
+      background: rgba(10, 14, 20, 0.92) !important;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .navbar-brand {
+      font-weight: 800;
+      color: var(--bull) !important;
+      text-shadow: 0 0 10px var(--glow);
+    }
+
+    .navbar-brand:hover {
+      color: var(--neon-blue) !important;
+      text-shadow: 0 0 15px var(--neon-blue);
+    }
+
+    .logo-wrapper {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2.5px solid var(--neon-blue);
+      box-shadow: 0 0 14px var(--glow);
+      transition: all 0.35s ease;
+      flex-shrink: 0;
+    }
+
+    .logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .nav-link {
+      color: #e0e7ff !important;
+      font-weight: 500;
+      position: relative;
+      padding-bottom: 0.4rem;
+      transition: color 0.3s ease;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      color: var(--bull) !important;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      width: 0;
+      height: 2.5px;
+      bottom: 0;
+      left: 50%;
+      background: linear-gradient(90deg, transparent, var(--bull), var(--neon-blue), transparent);
+      transition: all 0.4s ease;
+      transform: translateX(-50%);
+    }
+
+    .nav-link:hover::after,
+    .nav-link.active::after {
+      width: 70%;
+    }
+
+    main {
+      padding-top: 90px !important;
+    }
+  </style>
+
+  {% block head_extra %}{% endblock %}
+</head>
+
+<body class="d-flex flex-column min-vh-100">
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+    <div class="container-fluid px-3 px-md-4">
+
+      <a class="navbar-brand d-flex align-items-center" href="{{ url_for('home') }}">
+        <div class="logo-wrapper me-2">
+          <img src="{{ url_for('static', filename='images/logo.png') }}" class="logo-img">
+        </div>
+        TradeQuest
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto align-items-center">
+
+          <!-- Home -->
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'home' %}active{% endif %}"
+               href="{{ url_for('home') }}">
+               Home
+            </a>
+          </li>
+
+          {% if session.get('user') %}
+
+              <!-- Player Only -->
+              {% if session.get('user') != 'admin' %}
+              <li class="nav-item">
+                <a class="nav-link {% if request.endpoint == 'my_contests' %}active{% endif %}"
+                   href="{{ url_for('my_contests') }}">
+                   My Contests
+                </a>
+              </li>
+              {% endif %}
+
+              <!-- 🔥 Stocks for BOTH Admin & Player -->
+              <li class="nav-item">
+                <a class="nav-link {% if request.endpoint == 'stocks_browser' %}active{% endif %}"
+                   href="{{ url_for('stocks_browser') }}">
+                   📈 Stocks
+                </a>
+              </li>
+
+          {% else %}
+
+              <!-- Guest Only -->
+              <li class="nav-item">
+                <a class="nav-link {% if request.endpoint == 'contest_list' %}active{% endif %}"
+                   href="{{ url_for('contest_list') }}">
+                   Contests
+                </a>
+              </li>
+
+          {% endif %}
+
+          <!-- Leaderboard -->
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'leaderboard' %}active{% endif %}"
+               href="{{ url_for('leaderboard') }}">
+               Leaderboard
+            </a>
+          </li>
+
+          {% if session.get('user') %}
+              <li class="nav-item">
+                <a class="nav-link {% if request.endpoint == 'profile' %}active{% endif %}"
+                   href="{{ url_for('profile') }}">
+                   Profile
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a class="nav-link text-danger"
+                   href="{{ url_for('logout') }}">
+                   Logout
+                </a>
+              </li>
+          {% else %}
+              <li class="nav-item">
+                <a class="nav-link {% if request.endpoint == 'login' %}active{% endif %}"
+                   href="{{ url_for('login') }}">
+                   Login
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a class="nav-link {% if request.endpoint == 'signup' %}active{% endif %}"
+                   href="{{ url_for('signup') }}">
+                   Signup
+                </a>
+              </li>
+          {% endif %}
+
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-grow-1 container py-5">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-dark text-white text-center py-4 mt-auto">
+    <div class="container">
+      <p class="mb-2">© 2025 TradeQuest | Fantasy Trading Arena</p>
+      <small class="text-muted">Battle Bulls & Bears • Level Up Your Skills</small>
+    </div>
+  </footer>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Scroll Effect -->
+  <script>
+    window.addEventListener('scroll', function() {
+      const navbar = document.querySelector('.navbar');
+      if (window.scrollY > 50) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    });
+  </script>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

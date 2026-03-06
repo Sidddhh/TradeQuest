@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+{% block title %}TradeQuest AI Assistant{% endblock %}
+
+{% block content %}
+
+<style>
+  :root {
+    --bull: #00ff9d;
+    --neon-blue: #00f0ff;
+    --dark-bg: #0a0e14;
+    --card-bg: #111827;
+    --message-bot-bg: #1e293b;
+    --message-user-bg: #00c97e;
+    --text-primary: #f1f5f9;
+    --text-secondary: #cbd5e1;
+    --glow-soft: rgba(0, 255, 157, 0.3);
+    --border-subtle: #334155;
+  }
+
+  body {
+    background: var(--dark-bg);
+  }
+
+  .chat-page-wrapper {
+    max-width: 980px;
+    margin: 3rem auto 5rem;
+    padding: 0 1.5rem;
+  }
+
+  .chat-page-title {
+    color: var(--bull);
+    text-shadow: 0 0 16px var(--glow-soft);
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin: 0 0 2.5rem;
+    text-align: center;
+    font-size: 2.4rem;
+  }
+
+  .chat-main-panel {
+    background: var(--card-bg);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 
+      0 10px 40px rgba(0,0,0,0.65),
+      0 0 35px var(--glow-soft);
+  }
+
+  .chat-messages-area {
+    min-height: 520px;
+    max-height: 72vh;
+    overflow-y: auto;
+    padding: 2rem 1.8rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.4rem;
+    background: linear-gradient(to bottom, #0b111f, #111827);
+  }
+
+  /* Message bubbles */
+  .message-bubble {
+    max-width: 76%;
+    padding: 12px 18px;
+    border-radius: 18px;
+    line-height: 1.5;
+    font-size: 1.04rem;
+    position: relative;
+    word-wrap: break-word;
+  }
+
+  .message-bubble.bot {
+    background: var(--message-bot-bg);
+    color: var(--text-primary);
+    align-self: flex-start;
+    border-bottom-left-radius: 6px;
+    border: 1px solid #2d3748;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.4);
+  }
+
+  .message-bubble.user {
+    background: var(--message-user-bg);
+    color: #0f172a;
+    align-self: flex-end;
+    border-bottom-right-radius: 6px;
+    font-weight: 500;
+    box-shadow: 0 4px 20px rgba(0, 201, 126, 0.35);
+  }
+
+  /* Special boxes */
+  .formula-box,
+  .example-box {
+    max-width: 80%;
+    padding: 16px 20px;
+    border-radius: 12px;
+    font-family: 'Courier New', monospace;
+    white-space: pre-wrap;
+    align-self: flex-start;
+    font-size: 0.98rem;
+  }
+
+  .formula-box {
+    background: #1e293b;
+    border: 1px solid var(--neon-blue);
+    color: #e2e8f0;
+    box-shadow: 0 3px 14px rgba(0,240,255,0.18);
+  }
+
+  .example-box {
+    background: #172554;
+    border: 1px solid #60a5fa;
+    color: #dbeafe;
+    box-shadow: 0 3px 14px rgba(96,165,250,0.2);
+  }
+
+  /* Scrollbar */
+  .chat-messages-area::-webkit-scrollbar {
+    width: 7px;
+  }
+  .chat-messages-area::-webkit-scrollbar-track {
+    background: #0f172a;
+  }
+  .chat-messages-area::-webkit-scrollbar-thumb {
+    background: #475569;
+    border-radius: 4px;
+  }
+  .chat-messages-area::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+  }
+
+  /* Input area */
+  .chat-input-area {
+    padding: 1.4rem 2rem;
+    border-top: 1px solid #1e293b;
+    background: #0f172a;
+  }
+
+  #chat-form {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+  }
+
+  #chat-input {
+    flex: 1;
+    padding: 14px 20px;
+    border: none;
+    border-radius: 999px;
+    background: #1e293b;
+    color: var(--text-primary);
+    font-size: 1.05rem;
+    outline: none;
+    transition: all 0.25s;
+  }
+
+  #chat-input:focus {
+    background: #253549;
+    box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.22);
+  }
+
+  #chat-form button {
+    padding: 14px 32px;
+    min-width: 110px;
+    border: none;
+    background: var(--bull);
+    color: #0f172a;
+    font-weight: 700;
+    font-size: 1.05rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 0 16px rgba(0,255,157,0.3);
+  }
+
+  #chat-form button:hover {
+    background: #00e68a;
+    transform: translateY(-1px);
+    box-shadow: 0 0 28px rgba(0,255,157,0.5);
+  }
+
+  @media (max-width: 768px) {
+    .chat-messages-area {
+      min-height: 480px;
+    }
+    .chat-page-wrapper {
+      margin: 2rem auto 3.5rem;
+    }
+    .chat-page-title {
+      font-size: 2rem;
+    }
+  }
+
+  @media (max-width: 576px) {
+    .chat-messages-area {
+      min-height: 420px;
+      padding: 1.6rem 1.4rem;
+    }
+    .chat-input-area {
+      padding: 1.2rem 1.4rem;
+    }
+  }
+</style>
+
+<div class="chat-page-wrapper">
+  <h1 class="chat-page-title">TradeQuest AI Assistant</h1>
+
+  <div class="chat-main-panel">
+    <div class="chat-messages-area" id="chat-window">
+      <!-- Initial welcome message -->
+      <div class="message-bubble bot welcome-bubble">
+        Hi! Ask me about TradeQuest features (contests, wallet, leaderboard) or finance concepts like P/E, D/E, ROE, P/B, EPS, ROCE, dividend yield.
+      </div>
+    </div>
+
+    <div class="chat-input-area">
+      <form id="chat-form">
+        <input 
+          type="text" 
+          id="chat-input" 
+          placeholder="Ask anything..." 
+          autocomplete="off"
+        />
+        <button type="submit">Send</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+{% endblock %}
